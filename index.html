@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<title>Limit Break</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0a0a0a;--s1:#131313;--s2:#1a1a1a;--s3:#222;--bdr:#252525;--bdr2:#2e2e2e;--or:#ff6b00;--gold:#f5c518;--green:#22c55e;--red:#ef4444;--text:#efefef;--muted:#555;--muted2:#888;--fd:'Bebas Neue',sans-serif;--fb:'DM Sans',sans-serif;--fm:'JetBrains Mono',monospace}
+html,body{min-height:100%;background:var(--bg);color:var(--text);font-family:var(--fb);-webkit-font-smoothing:antialiased}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-thumb{background:#222;border-radius:2px}
+input,textarea,select{font-family:var(--fb);background:#0c0c0c;border:1px solid var(--bdr2);color:var(--text);border-radius:8px;padding:10px 13px;font-size:15px;outline:none;width:100%;-webkit-appearance:none;appearance:none}
+input:focus,textarea:focus,select:focus{border-color:var(--or)}
+input::placeholder,textarea::placeholder{color:#333}
+select{padding-right:32px}
+button{font-family:var(--fb);cursor:pointer;border:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#app{min-height:100vh}
+.page{max-width:960px;margin:0 auto;padding:40px 16px 80px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;font-weight:700;border-radius:9px;padding:10px 20px;font-size:14px}
+.btn:active{opacity:.7}
+.bp{background:var(--or);color:#fff}
+.bs{background:var(--s3);color:var(--text);border:1px solid var(--bdr2)}
+.bd{background:rgba(239,68,68,.12);color:var(--red);border:1px solid rgba(239,68,68,.3)}
+.bgo{background:rgba(245,197,24,.12);color:var(--gold);border:1px solid rgba(245,197,24,.3)}
+.bsm{padding:6px 14px;font-size:13px}
+.card{background:var(--s1);border:1px solid var(--bdr);border-radius:14px;padding:20px}
+.lbl{font-size:10px;font-weight:700;color:var(--muted2);letter-spacing:2px;text-transform:uppercase;margin-bottom:6px}
+.bar-wrap{background:#181818;border-radius:999px;overflow:hidden}
+.bar-inner{height:100%;background:linear-gradient(90deg,var(--or),#ff9f4a);border-radius:999px;transition:width .5s ease}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;z-index:100;padding:20px}
+.mbox{background:var(--s1);border:1px solid var(--bdr2);border-radius:16px;padding:28px;width:100%;max-width:420px}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);color:#fff;padding:10px 24px;border-radius:999px;font-weight:700;font-size:14px;z-index:999;white-space:nowrap;display:none;pointer-events:none}
+.trow{border-top:1px solid #1c1c1c}
+.trow:active{background:var(--s2)!important}
+.scard:active{border-color:var(--or)!important}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.fade{animation:fadeUp .3s ease both}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="toast" id="toast"></div>
+<script>
+var TR=[{id:"t1",lv:1,name:"Four Point Landing",link:""},{id:"t2",lv:1,name:"Parkour Roll",link:"https://youtu.be/m-rIsUMjq5U"},{id:"t3",lv:1,name:"Precision Jumps",link:"https://youtu.be/9sb4TYNHGio"},{id:"t4",lv:1,name:"Hand Stand on the Wall",link:"https://youtu.be/3ef8PUzKpXw"},{id:"t5",lv:1,name:"Safety Vault",link:"https://youtube.com/shorts/kUa6U-pZVz0"},{id:"t6",lv:1,name:"Balance Walk + Pivot",link:"https://youtube.com/shorts/VnRmARbzRzM"},{id:"t7",lv:1,name:"Bar Hang 15 sec",link:""},{id:"t8",lv:1,name:"Normal Vault",link:"https://youtu.be/2kJQt0TrRkw"},{id:"t9",lv:1,name:"Cartwheel",link:"https://youtu.be/jnKMRUHg4Wg"},{id:"t10",lv:1,name:"Wall Run",link:"https://youtu.be/iZo1t0c__eU"},{id:"t11",lv:1,name:"Cat Leap",link:"https://youtu.be/4AEr7PB_vPs"},{id:"t12",lv:2,name:"Tic Tac",link:"https://youtu.be/8VnGI31lp0w"},{id:"t13",lv:2,name:"Wall Splat",link:"https://youtu.be/ZA6fsTu_Lbw"},{id:"t14",lv:2,name:"Crane Jump",link:"https://youtu.be/HtZij4BnxM4"},{id:"t15",lv:2,name:"Dive Roll",link:"https://youtu.be/GHGUNOrW9RE"},{id:"t16",lv:2,name:"Lazy Vault",link:"https://youtu.be/3bLX2VJZMgk"},{id:"t17",lv:2,name:"Barrel Vault",link:"https://youtu.be/sXyyi4q1Jp4"},{id:"t18",lv:2,name:"Monkey Vault",link:"https://youtu.be/lFvqnWhi-fQ"},{id:"t19",lv:2,name:"One Arm Cartwheel",link:"https://youtube.com/shorts/uOj1--1yyzw"},{id:"t20",lv:2,name:"Speed Vault",link:"https://youtu.be/ar-pYbemlXw"},{id:"t21",lv:2,name:"Kick to Handstand",link:""},{id:"t22",lv:2,name:"Under Bar",link:"https://youtu.be/ZKSaCLPsYj0"},{id:"t23",lv:3,name:"Thief Vault",link:""},{id:"t24",lv:3,name:"Kong Vault",link:""},{id:"t25",lv:3,name:"Wall Run Advanced",link:""},{id:"t26",lv:3,name:"Backroll",link:""},{id:"t27",lv:3,name:"Handstand Hold",link:""},{id:"t28",lv:3,name:"Macaco",link:""},{id:"t29",lv:3,name:"Cat 180 Jump",link:""},{id:"t30",lv:3,name:"Turn Vault",link:""},{id:"t31",lv:3,name:"Round Off",link:""},{id:"t32",lv:3,name:"Bar Swings",link:""},{id:"t33",lv:3,name:"Cash Vault",link:""},{id:"t34",lv:4,name:"Palm Spin",link:""},{id:"t35",lv:4,name:"Front Handspring",link:""},{id:"t36",lv:4,name:"Back Handspring",link:""},{id:"t37",lv:4,name:"Slanted Wall Spin",link:""},{id:"t38",lv:4,name:"Butterfly Kick",link:""},{id:"t39",lv:4,name:"Dash Vault",link:""},{id:"t40",lv:4,name:"Gate Vault",link:""},{id:"t41",lv:4,name:"Lache",link:""},{id:"t42",lv:4,name:"Dyno",link:""},{id:"t43",lv:4,name:"360 Precision",link:""},{id:"t44",lv:4,name:"Wall Climb",link:""},{id:"t45",lv:5,name:"Bar Front Hip Circle",link:""},{id:"t46",lv:5,name:"360 Tic Tac",link:""},{id:"t47",lv:5,name:"Bar Swing 180",link:""},{id:"t48",lv:5,name:"Wall Spin",link:""},{id:"t49",lv:5,name:"Reverse Kong Vault",link:""},{id:"t50",lv:5,name:"Handstand Kong",link:""},{id:"t51",lv:5,name:"Kip Up Vault",link:""},{id:"t52",lv:5,name:"Bar Kip Up",link:""},{id:"t53",lv:5,name:"Sideflip",link:""},{id:"t54",lv:5,name:"Front Flip",link:""},{id:"t55",lv:5,name:"Backflip",link:""},{id:"t56",lv:5,name:"Double Kong",link:""},{id:"t57",lv:6,name:"B-Twist",link:""},{id:"t58",lv:6,name:"Aerial + Frisbee",link:""},{id:"t59",lv:6,name:"Obstacle Spring",link:""},{id:"t60",lv:6,name:"Cast from Bar and Swing",link:""},{id:"t61",lv:6,name:"Wall Flare",link:""},{id:"t62",lv:6,name:"Dive Kong",link:""},{id:"t63",lv:6,name:"Webster",link:""},{id:"t64",lv:6,name:"Back Hip Circle",link:""},{id:"t65",lv:6,name:"Round Off Backflip",link:""},{id:"t66",lv:7,name:"Fly Away",link:""},{id:"t67",lv:7,name:"Backside",link:""},{id:"t68",lv:7,name:"Front Half",link:""},{id:"t69",lv:7,name:"Wall Backflip",link:""},{id:"t70",lv:7,name:"Front Vault",link:""},{id:"t71",lv:7,name:"Double Leg",link:""},{id:"t72",lv:7,name:"Gainer",link:""},{id:"t73",lv:7,name:"Side Full",link:""},{id:"t74",lv:7,name:"Wall Pop Vault",link:""},{id:"t75",lv:7,name:"A Twist",link:""},{id:"t76",lv:7,name:"Whip Backflip",link:""},{id:"t77",lv:7,name:"Reverse Wall Spin",link:""},{id:"t78",lv:8,name:"Arabian",link:""},{id:"t79",lv:8,name:"Wall Side Flip",link:""},{id:"t80",lv:8,name:"Palm Flip",link:""},{id:"t81",lv:8,name:"Bar Giants",link:""},{id:"t82",lv:8,name:"Front Full",link:""},{id:"t83",lv:8,name:"Bar 360 Regrab",link:""},{id:"t84",lv:8,name:"360 Dive Roll",link:""},{id:"t85",lv:8,name:"A Twist and Half",link:""},{id:"t86",lv:8,name:"Cheat Gainer",link:""},{id:"t87",lv:8,name:"Triple Kong",link:""},{id:"t88",lv:8,name:"Loser",link:""},{id:"t89",lv:9,name:"Wall Front",link:""},{id:"t90",lv:9,name:"Backfull",link:""},{id:"t91",lv:9,name:"Wall Arabian",link:""},{id:"t92",lv:9,name:"Roudy",link:""},{id:"t93",lv:9,name:"Bar Swing Arabian",link:""},{id:"t94",lv:9,name:"Wall Down Monkey",link:""},{id:"t95",lv:9,name:"Devil Drop",link:""},{id:"t96",lv:9,name:"Corkscrew",link:""},{id:"t97",lv:9,name:"Double A Twist",link:""},{id:"t98",lv:9,name:"Ginger Backflip",link:""},{id:"t99",lv:9,name:"Cast Vault",link:""},{id:"t100",lv:10,name:"Valdez",link:""},{id:"t101",lv:10,name:"Pimp Flip",link:""},{id:"t102",lv:10,name:"Castaway",link:""},{id:"t103",lv:10,name:"Wall Full",link:""},{id:"t104",lv:10,name:"Bar Swing Back Full",link:""},{id:"t105",lv:10,name:"Back Full and Half",link:""},{id:"t106",lv:10,name:"Corkscrew and Half",link:""},{id:"t107",lv:10,name:"Front and Half to Roll",link:""},{id:"t108",lv:10,name:"Vortex",link:""},{id:"t109",lv:10,name:"Dash Bomb",link:""},{id:"t110",lv:10,name:"360 Kong Vault",link:""},{id:"t111",lv:10,name:"Wall A-Twist",link:""},{id:"t112",lv:11,name:"Worm Cast",link:""},{id:"t113",lv:11,name:"Kong Gainer",link:""},{id:"t114",lv:11,name:"Back Double Full",link:""},{id:"t115",lv:11,name:"Double Front",link:""},{id:"t116",lv:11,name:"Double Side Flip",link:""},{id:"t117",lv:11,name:"Wall Full and Half",link:""},{id:"t118",lv:11,name:"Roll Bomb",link:""},{id:"t119",lv:11,name:"Kroc",link:""},{id:"t120",lv:11,name:"Front Double Full",link:""},{id:"t121",lv:11,name:"Trap Door",link:""},{id:"t122",lv:11,name:"Reverse Fly Away",link:""},{id:"t123",lv:11,name:"Bar Ping Backflip",link:""},{id:"t124",lv:12,name:"Swing Front Flip",link:""},{id:"t125",lv:12,name:"Swing Cast Back",link:""},{id:"t126",lv:12,name:"Cast Away Arabian",link:""},{id:"t127",lv:12,name:"540 Dive Roll",link:""},{id:"t128",lv:12,name:"Flifus",link:""},{id:"t129",lv:12,name:"Bar Swing Back Double Full",link:""},{id:"t130",lv:12,name:"Double Back",link:""},{id:"t131",lv:12,name:"Double Cork",link:""},{id:"t132",lv:12,name:"Back Double Full and Half",link:""},{id:"t133",lv:12,name:"Randy",link:""},{id:"t134",lv:12,name:"Bar Ping Arabian",link:""},{id:"t135",lv:13,name:"Cast Full",link:""},{id:"t136",lv:13,name:"Filippino",link:""},{id:"t137",lv:13,name:"Reverse Fly Away Half",link:""},{id:"t138",lv:13,name:"Back Triple Full",link:""},{id:"t139",lv:13,name:"Double Gainer",link:""},{id:"t140",lv:13,name:"Front Triple Full",link:""},{id:"t141",lv:13,name:"Bar Ping Full",link:""},{id:"t142",lv:13,name:"Double B-Twist",link:""},{id:"t143",lv:13,name:"Trap Door Full",link:""},{id:"t144",lv:13,name:"Wall Gainer",link:""},{id:"t145",lv:13,name:"Devil Drop Full",link:""},{id:"t146",lv:13,name:"Ginger Full",link:""},{id:"t147",lv:14,name:"720 Dive Roll",link:""},{id:"t148",lv:14,name:"Wall Gainer Arabian",link:""},{id:"t149",lv:14,name:"Pimp Full",link:""},{id:"t150",lv:14,name:"Full In Back Out",link:""},{id:"t151",lv:14,name:"Cast Gainer",link:""},{id:"t152",lv:14,name:"Wall A-Twist and Half",link:""},{id:"t153",lv:14,name:"Back In Roll Out",link:""},{id:"t154",lv:14,name:"Bar Swing Cast Arabian",link:""},{id:"t155",lv:14,name:"Bar Swing Front Half",link:""},{id:"t156",lv:14,name:"Wall Back Double Full",link:""},{id:"t157",lv:15,name:"Back In Half Out",link:""},{id:"t158",lv:15,name:"720 Vortex",link:""},{id:"t159",lv:15,name:"Wall Gainer Full",link:""},{id:"t160",lv:15,name:"Wall Double A Twist",link:""},{id:"t161",lv:15,name:"Half In Half Out",link:""},{id:"t162",lv:15,name:"Bar Swing Full In Back Out",link:""},{id:"t163",lv:15,name:"Back Triple Full and Half",link:""},{id:"t164",lv:15,name:"Adolf",link:""},{id:"t165",lv:15,name:"Double Kroc",link:""},{id:"t166",lv:15,name:"A Twist In Back Out",link:""},{id:"t167",lv:16,name:"Double Front Full Out",link:""},{id:"t168",lv:16,name:"Front In Vortex Out",link:""},{id:"t169",lv:16,name:"Back In Full Out",link:""},{id:"t170",lv:16,name:"Half In Full Out",link:""},{id:"t171",lv:16,name:"Front Quad Full",link:""},{id:"t172",lv:16,name:"Bar Swing Back Full In Half Out",link:""},{id:"t173",lv:16,name:"Bar Swing Front Full",link:""},{id:"t174",lv:16,name:"Palm Flip Half",link:""},{id:"t175",lv:16,name:"Double Cheat Gainer",link:""},{id:"t176",lv:16,name:"Cast Full and Half Twist",link:""}];
+var DS=[{id:"s1",name:"Ahmed Al-Rashid",birthday:"",notes:""},{id:"s2",name:"Sara Mohammed",birthday:"",notes:""},{id:"s3",name:"Khalid Ibrahim",birthday:"",notes:""}];
+var RK=[{min:14,label:"RANK 5",color:"#7b1fa2"},{min:11,label:"RANK 4",color:"#1a237e"},{min:7,label:"RANK 3",color:"#bf360c"},{min:4,label:"RANK 2",color:"#e65100"},{min:1,label:"RANK 1",color:"#ff6b00"}];
+var RA={1:"RANK 1",4:"RANK 2",7:"RANK 3",11:"RANK 4",14:"RANK 5"};
+var LC=["#e65c00","#e86e0a","#ea7f14","#ec901e","#eea128","#f0b232","#f2c33c","#c49b20","#a07310","#7a4b00","#8e24aa","#6a1b9a","#4a148c","#1a237e","#0d47a1","#006064"];
+function lc(lv){return LC[(lv-1)%LC.length];}
+function getrk(ml){if(!ml)return null;for(var i=0;i<RK.length;i++){if(ml>=RK[i].min)return RK[i];}return null;}
+function uid(){return Math.random().toString(36).slice(2,9);}
+function esc(s){return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function ld(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}}
+function sv(){try{localStorage.setItem("lb3-t",JSON.stringify(S.tricks));localStorage.setItem("lb3-s",JSON.stringify(S.students));localStorage.setItem("lb3-p",JSON.stringify(S.progress));localStorage.setItem("lb3-n",JSON.stringify(S.notes));}catch(e){}}
+var S={tricks:ld("lb3-t",TR),students:ld("lb3-s",DS),progress:ld("lb3-p",{}),notes:ld("lb3-n",{}),view:"roster",flvl:"all",fstat:"all",etid:null,modal:null,md:{},stuSearch:"",trickSearch:"",manageTrickSearch:""};
+function getlevels(arr){var seen={},out=[];arr.forEach(function(t){if(!seen[t.lv]){seen[t.lv]=1;out.push(t.lv);}});return out.sort(function(a,b){return a-b;});}
+function gst(sid){var p=S.progress[sid]||{};var done=S.tricks.filter(function(t){return p[t.id];});var ml=done.length?Math.max.apply(null,done.map(function(t){return t.lv;})):0;var tot=S.tricks.length;return{done:done.length,total:tot,ml:ml,rank:getrk(ml),pct:tot?done.length/tot:0};}
+var tT=null;
+function showtoast(msg,type){clearTimeout(tT);var el=document.getElementById("toast");el.textContent=msg;el.style.background=type==="warn"?"#d97706":"#ff6b00";el.style.display="block";tT=setTimeout(function(){el.style.display="none";},2500);}
+function restoreInputState(id,start,end){
+  setTimeout(function(){
+    var el=document.getElementById(id);
+    if(!el)return;
+    el.focus();
+    try{
+      if(typeof start==="number"&&typeof end==="number"&&el.setSelectionRange){
+        el.setSelectionRange(start,end);
+      }
+    }catch(e){}
+  },0);
+}
+function filterRosterDom(){
+  var q=(S.stuSearch||"").toLowerCase().trim();
+  var cards=document.querySelectorAll(".scard[data-student-name]");
+  var shown=0;
+  cards.forEach(function(card){
+    var match=!q||card.getAttribute("data-student-name").indexOf(q)>=0;
+    card.style.display=match?"":"none";
+    if(match)shown++;
+  });
+  var count=document.getElementById("rosterCount");
+  if(count) count.textContent=shown+" STUDENTS";
+  var empty=document.getElementById("rosterEmpty");
+  if(empty) empty.style.display=shown===0?"":"none";
+}
+function filterStudentTricksDom(){
+  var q=(S.trickSearch||"").toLowerCase().trim();
+  var rows=document.querySelectorAll(".trow[data-trick-name]");
+  var shown=0;
+  rows.forEach(function(row){
+    var match=!q||row.getAttribute("data-trick-name").indexOf(q)>=0;
+    row.style.display=match?"flex":"none";
+    if(match) shown++;
+  });
+  var blocks=document.querySelectorAll(".student-level-block[data-level]");
+  blocks.forEach(function(block){
+    var visibleRows=block.querySelectorAll(".trow[data-trick-name]");
+    var hasVisible=false;
+    visibleRows.forEach(function(r){
+      if(r.style.display!=="none") hasVisible=true;
+    });
+    block.style.display=hasVisible?"":"none";
+  });
+  var count=document.getElementById("studentTrickCount");
+  if(count) count.textContent=shown;
+  var empty=document.getElementById("studentTrickEmpty");
+  if(empty) empty.style.display=shown===0?"":"none";
+}
+function filterManageTricksDom(){
+  var q=(S.manageTrickSearch||"").toLowerCase().trim();
+  var rows=document.querySelectorAll(".manage-trick-row[data-trick-name]");
+  var shown=0;
+  rows.forEach(function(row){
+    var match=!q||row.getAttribute("data-trick-name").indexOf(q)>=0;
+    row.style.display=match?"flex":"none";
+    if(match) shown++;
+  });
+  var blocks=document.querySelectorAll(".manage-level-block[data-level]");
+  blocks.forEach(function(block){
+    var visibleRows=block.querySelectorAll(".manage-trick-row[data-trick-name]");
+    var hasVisible=false;
+    visibleRows.forEach(function(r){
+      if(r.style.display!=="none") hasVisible=true;
+    });
+    block.style.display=hasVisible?"":"none";
+  });
+  var count=document.getElementById("manageTrickCount");
+  if(count) count.textContent=shown;
+}
+function applyLiveFilters(){
+  if(S.view==="roster") filterRosterDom();
+  else if(S.view==="tricks") filterManageTricksDom();
+  else filterStudentTricksDom();
+}
+function render(){
+  var app=document.getElementById("app");
+  var html="";
+  if(S.view==="roster")html=pRoster();
+  else if(S.view==="tricks")html=pTricks();
+  else html=pStudent(S.view);
+  app.innerHTML="<div class='page'>"+html+"</div>";
+  if(S.modal)showModal();
+  app.addEventListener("click",onClick);
+  app.addEventListener("change",onChange);
+  app.addEventListener("input",onInput);
+  app.addEventListener("keydown",onKey);
+  applyLiveFilters();
+}
+function go(v){S.view=v;S.flvl="all";S.fstat="all";S.etid=null;S.stuSearch="";S.trickSearch="";render();}
+function om(n,d){S.modal=n;S.md=d||{};render();}
+function cm(){S.modal=null;S.md={};render();}
+function pRoster(){
+  var q=(S.stuSearch||"").toLowerCase().trim();
+  var ss=S.students.filter(function(s){return !q||s.name.toLowerCase().indexOf(q)>=0;});
+  var nl=getlevels(S.tricks).length;
+  var h="<div class='fade'>";
+  h+="<div style='font-family:var(--fm);font-size:10px;color:var(--or);letter-spacing:5px;margin-bottom:10px'>PARKOUR ACADEMY</div>";
+  h+="<h1 style='font-family:var(--fd);font-size:clamp(52px,12vw,90px);letter-spacing:3px;line-height:.88;margin-bottom:16px'>LIMIT<br><span style='color:transparent;-webkit-text-stroke:2px var(--or)'>BREAK</span></h1>";
+  h+="<div style='display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px'>";
+  [{v:"RANK 1",c:"#ff6b00"},{v:"RANK 2",c:"#e65100"},{v:"RANK 3",c:"#bf360c"},{v:"RANK 4",c:"#1a237e"},{v:"RANK 5",c:"#7b1fa2"}].forEach(function(r){h+="<div style='background:"+r.c+"22;border:1px solid "+r.c+"55;color:"+r.c+";padding:3px 10px;border-radius:999px;font-size:11px;font-weight:700;font-family:var(--fm)'>"+r.v+"</div>";});
+  h+="</div>";
+  h+="<div style='display:flex;gap:16px;color:var(--muted);font-size:12px;font-family:var(--fm);margin-bottom:20px'><span id='rosterCount'>"+ss.length+" STUDENTS</span><span style='color:#222'>|</span><span>"+S.tricks.length+" TRICKS</span><span style='color:#222'>|</span><span>"+nl+" LEVELS</span></div>";
+  h+="<div style='display:flex;gap:10px;flex-wrap:wrap'><button class='btn bp' data-a='add-stu'>+ Add Student</button><button class='btn bs' data-a='go-tricks'>Manage Tricks</button><button class='btn bs' data-a='export-data'>Export Data</button></div>";
+  h+="<div style='margin-top:14px;max-width:320px'><input id='stuSearch' type='text' value='"+esc(S.stuSearch||"")+"' placeholder='Search student name...'/></div></div>";
+  if(!ss.length){h+="<div id='rosterEmpty' style='text-align:center;padding:80px 0;color:var(--muted)'><div style='font-size:48px;margin-bottom:12px'>&#127939;</div><div>"+(S.stuSearch?"No students match your search.":"No students yet.")+"</div></div>";}
+  else{
+    h+="<div style='display:grid;grid-template-columns:repeat(auto-fill,minmax(265px,1fr));gap:12px;margin-top:26px'>";
+    ss.forEach(function(s){
+      var st=gst(s.id);var c=lc(Math.max(st.ml,1));var p=Math.round(st.pct*100);
+      h+="<div class='card scard' data-a='go-stu' data-sid='"+esc(s.id)+"' data-student-name='"+esc(s.name).toLowerCase()+"' style='border:1px solid var(--bdr);position:relative;cursor:pointer'>";
+      h+="<button class='btn bd bsm' data-a='del-stu' data-sid='"+esc(s.id)+"' style='position:absolute;top:10px;right:10px;padding:4px 10px'>X</button>";
+      h+="<div style='display:flex;gap:12px;align-items:center;margin-bottom:14px'>";
+      h+="<div style='width:44px;height:44px;border-radius:50%;background:"+c+"22;border:2px solid "+c+";display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-size:22px;color:"+c+";flex-shrink:0'>"+esc(s.name[0])+"</div>";
+      h+="<div style='flex:1;min-width:0'><div style='font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>"+esc(s.name)+"</div>";
+      if(s.birthday)h+="<div style='font-size:11px;color:var(--muted2);font-family:var(--fm)'>Bday: "+esc(s.birthday)+"</div>";
+      h+="</div></div>";
+      h+="<div class='bar-wrap' style='height:4px'><div class='bar-inner' style='width:"+p+"%'></div></div>";
+      h+="<div style='margin-top:10px;display:flex;justify-content:space-between;align-items:center'>";
+      h+="<div style='font-family:var(--fm);font-size:11px;color:var(--muted)'>"+st.done+"<span style='color:#2a2a2a'>/"+st.total+"</span></div>";
+      h+="<div style='display:flex;gap:6px;align-items:center'>";
+      if(st.ml>0)h+="<span style='font-family:var(--fm);font-size:11px;color:"+c+";font-weight:700'>LVL "+st.ml+"</span>";
+      if(st.rank)h+="<span style='background:"+st.rank.color+";color:#fff;font-size:10px;font-weight:800;padding:2px 9px;border-radius:999px'>"+esc(st.rank.label)+"</span>";
+      h+="</div></div></div>";
+    });
+    h+="</div>";
+  }
+  return h;
+}
+function pStudent(sid){
+  var s=null;
+  for(var i=0;i<S.students.length;i++){if(S.students[i].id===sid){s=S.students[i];break;}}
+  if(!s){go("roster");return"";}
+  var prog=S.progress[sid]||{};var nm=S.notes[sid]||{};var st=gst(sid);var c=lc(Math.max(st.ml,1));var p=Math.round(st.pct*100);
+  var als=getlevels(S.tricks);
+  var tq=(S.trickSearch||"").toLowerCase().trim();
+  var fil=S.tricks.filter(function(t){
+    if(S.flvl!=="all"&&t.lv!==parseInt(S.flvl))return false;
+    if(S.fstat==="done"&&!prog[t.id])return false;
+    if(S.fstat==="todo"&&prog[t.id])return false;
+    if(tq&&t.name.toLowerCase().indexOf(tq)<0)return false;
+    return true;
+  });
+  var h="";
+  h+="<div style='display:flex;justify-content:space-between;align-items:center;margin-bottom:20px'>";
+  h+="<button class='btn bs bsm' data-a='go-roster'>Back to Roster</button>";
+  h+="<div style='display:flex;gap:8px'><button class='btn bs bsm' data-a='edit-stu' data-sid='"+esc(sid)+"'>Edit</button><button class='btn bd bsm' data-a='del-stu' data-sid='"+esc(sid)+"'>Remove</button></div></div>";
+  h+="<div class='card fade' style='border:1px solid var(--bdr);margin-bottom:16px'>";
+  h+="<div style='display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;margin-bottom:16px'>";
+  h+="<div style='display:flex;gap:13px;align-items:center'>";
+  h+="<div style='width:50px;height:50px;border-radius:50%;background:"+c+"22;border:2px solid "+c+";display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-size:24px;color:"+c+"'>"+esc(s.name[0])+"</div>";
+  h+="<div><h2 style='font-family:var(--fd);font-size:28px;letter-spacing:1px'>"+esc(s.name)+"</h2>";
+  if(s.birthday)h+="<div style='font-size:11px;color:var(--muted2);font-family:var(--fm)'>Bday: "+esc(s.birthday)+"</div>";
+  if(s.notes)h+="<div style='font-size:13px;color:var(--muted2);margin-top:3px;font-style:italic'>"+esc(s.notes)+"</div>";
+  h+="</div></div>";
+  h+="<div style='display:flex;gap:8px;flex-wrap:wrap;align-items:center'>";
+  if(st.rank)h+="<div style='background:"+st.rank.color+";color:#fff;border-radius:8px;padding:5px 13px;font-weight:800;font-size:12px'>"+esc(st.rank.label)+"</div>";
+  if(st.ml>0)h+="<div style='background:"+c+";color:#fff;border-radius:8px;padding:5px 13px;font-weight:800;font-size:12px'>LEVEL "+st.ml+"</div>";
+  h+="</div></div>";
+  h+="<div style='font-family:var(--fm);font-size:12px;display:flex;justify-content:space-between;margin-bottom:7px'><span style='color:var(--muted2)'>"+st.done+" / "+st.total+"</span><span style='color:var(--or);font-weight:700'>"+p+"%</span></div>";
+  h+="<div class='bar-wrap' style='height:8px'><div class='bar-inner' style='width:"+p+"%'></div></div></div>";
+  h+="<div style='display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap;align-items:center'>";
+  h+="<input id='trickSearch' value='"+esc(S.trickSearch||"")+"' placeholder='Search trick name...' style='max-width:220px'/>";
+  h+="<select data-a='flvl' style='width:auto;flex:0 0 auto'><option value='all'"+(S.flvl==="all"?" selected":"")+">All Levels</option>";
+  als.forEach(function(lv){h+="<option value='"+lv+"'"+(S.flvl===String(lv)?" selected":"")+">"+"Level "+lv+(RA[lv]?" - "+RA[lv]:"")+"</option>";});
+  h+="</select>";
+  h+="<div style='display:flex;gap:3px;background:var(--s2);border-radius:8px;padding:3px;border:1px solid var(--bdr)'>";
+  [["all","All"],["todo","To Do"],["done","Done"]].forEach(function(x){var act=S.fstat===x[0];h+="<button data-a='fstat' data-v='"+x[0]+"' style='padding:6px 12px;border-radius:6px;font-size:13px;font-weight:700;border:none;background:"+(act?"var(--or)":"transparent")+";color:"+(act?"#fff":"var(--muted)")+";cursor:pointer'>"+x[1]+"</button>";});
+  h+="</div><span id='studentTrickCount' style='font-size:12px;color:var(--muted);font-family:var(--fm)'>"+fil.length+"</span></div>";
+  als.forEach(function(lv){
+    var ts=fil.filter(function(t){return t.lv===lv;});if(!ts.length)return;
+    var ld2=ts.filter(function(t){return prog[t.id];}).length;var lp=ts.length?Math.round(ld2/ts.length*100):0;
+    var lcolor=lc(lv);var ra=RA[lv]||"";
+    h+="<div class='student-level-block' data-level='"+lv+"' style='margin-bottom:12px'>";
+    h+="<div style='display:flex;align-items:center;gap:10px;padding:9px 14px;background:"+lcolor+";border-radius:10px 10px 0 0'>";
+    h+="<span style='font-family:var(--fd);font-size:17px;color:#fff;letter-spacing:1px'>LEVEL "+lv+"</span>";
+    if(ra)h+="<span style='background:rgba(0,0,0,.3);color:#fff;font-size:10px;font-weight:800;padding:2px 8px;border-radius:999px'>"+esc(ra)+"</span>";
+    h+="<div style='flex:1;background:rgba(0,0,0,.22);border-radius:999px;height:4px;overflow:hidden'><div style='height:100%;width:"+lp+"%;background:rgba(255,255,255,.55);border-radius:999px'></div></div>";
+    h+="<span style='font-family:var(--fm);font-size:11px;color:rgba(255,255,255,.65);flex-shrink:0'>"+ld2+"/"+ts.length+"</span></div>";
+    h+="<div style='border:1px solid var(--bdr);border-top:none;border-radius:0 0 10px 10px;overflow:hidden'>";
+    ts.forEach(function(t,i){
+      var done=!!prog[t.id];var hn=!!(nm[t.id]);
+      h+="<div class='trow' data-trick-name='"+esc(t.name).toLowerCase()+"' data-trick-level='"+lv+"' style='display:flex;align-items:center;gap:10px;padding:11px 13px;background:"+(i%2===0?"#111":"#141414")+"'>";
+      h+="<button data-a='toggle' data-sid='"+esc(sid)+"' data-tid='"+esc(t.id)+"' style='width:28px;height:28px;border-radius:7px;border:2px solid "+(done?"var(--green)":"#2a2a2a")+";background:"+(done?"rgba(34,197,94,.12)":"transparent")+";font-size:15px;color:var(--green);font-weight:900;flex-shrink:0'>"+(done?"v":"")+"</button>";
+      h+="<span style='flex:1;font-size:14px;color:"+(done?"var(--muted)":"var(--text)")+";text-decoration:"+(done?"line-through":"none")+"'>"+esc(t.name)+"</span>";
+      h+="<button data-a='note' data-sid='"+esc(sid)+"' data-tid='"+esc(t.id)+"' data-tn='"+esc(t.name)+"' style='background:"+(hn?"rgba(245,197,24,.1)":"none")+";border:1px solid "+(hn?"rgba(245,197,24,.35)":"#252525")+";border-radius:5px;padding:4px 9px;font-size:11px;color:"+(hn?"var(--gold)":"var(--muted)")+";cursor:pointer;flex-shrink:0;font-family:var(--fm)'>"+(hn?"Note":"+ note")+"</button>";
+      if(t.link)h+="<a href='"+esc(t.link)+"' target='_blank' style='background:rgba(59,130,246,.1);border:1px solid rgba(59,130,246,.2);color:#60a5fa;padding:4px 9px;border-radius:5px;font-size:11px;font-weight:600;flex-shrink:0'>Watch</a>";
+      h+="</div>";
+    });
+    h+="</div></div>";
+  });
+  if(!fil.length)h+="<div id='studentTrickEmpty' style='text-align:center;color:var(--muted);padding:60px;font-size:14px'>No tricks match filter.</div>";
+  return h;
+}
+function pTricks(){
+  var tr=S.tricks;var ls=getlevels(tr);var mx=ls.length?Math.max.apply(null,ls):0;
+  var fv=S.flvl;var srch=S.manageTrickSearch||"";
+  var dis=tr.filter(function(t){if(fv!=="all"&&t.lv!==parseInt(fv))return false;if(srch&&t.name.toLowerCase().indexOf(srch.toLowerCase())<0)return false;return true;});
+  var h="<div style='margin-bottom:22px'><button class='btn bs bsm' data-a='go-roster'>Back to Roster</button></div>";
+  h+="<div class='fade' style='margin-bottom:26px'>";
+  h+="<div style='font-family:var(--fm);font-size:10px;color:var(--or);letter-spacing:4px;margin-bottom:6px'>CURRICULUM</div>";
+  h+="<h1 style='font-family:var(--fd);font-size:44px;letter-spacing:2px;margin-bottom:6px'>MANAGE TRICKS</h1>";
+  h+="<p style='color:var(--muted);font-size:13px'>"+tr.length+" tricks, "+ls.length+" levels</p></div>";
+  h+="<div class='card' style='margin-bottom:12px'><div class='lbl'>Add Trick</div>";
+  h+="<div style='display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-top:8px'>";
+  h+="<div style='flex:2 1 140px'><input id='tname' type='text' placeholder='Trick name...'/></div>";
+  h+="<select id='tlvl' style='flex:0 0 105px;width:auto'>";
+  ls.forEach(function(l){h+="<option value='"+l+"'>Level "+l+"</option>";});
+  h+="</select><div style='flex:2 1 140px'><input id='tlink' type='text' placeholder='YouTube link (optional)'/></div>";
+  h+="<button class='btn bp' data-a='add-trick'>Add</button></div></div>";
+  h+="<div class='card' style='border:1px solid #2a1a00;margin-bottom:22px'>";
+  h+="<div class='lbl'>New Level "+(mx+1)+"</div>";
+  h+="<p style='color:var(--muted);font-size:12px;margin:4px 0 10px'>Enter first trick for Level "+(mx+1)+".</p>";
+  h+="<div style='display:flex;gap:10px'><input id='nlvl' type='text' placeholder='First trick...'/>";
+  h+="<button class='btn bgo' data-a='add-lvl' style='white-space:nowrap'>+ Level "+(mx+1)+"</button></div></div>";
+  h+="<div style='display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap;align-items:center'>";
+  h+="<select data-a='flvl' style='width:auto'><option value='all'"+(fv==="all"?" selected":"")+">All Levels</option>";
+  ls.forEach(function(l){h+="<option value='"+l+"'"+(fv===String(l)?" selected":"")+">"+"Level "+l+(RA[l]?" - "+RA[l]:"")+"</option>";});
+  h+="</select><input id='tsearch' value='"+esc(srch)+"' placeholder='Search trick name...' style='max-width:190px'/>";
+  h+="<span id='manageTrickCount' style='font-size:12px;color:var(--muted);font-family:var(--fm)'>"+dis.length+"</span></div>";
+  ls.forEach(function(lv){
+    var ts=dis.filter(function(t){return t.lv===lv;});if(!ts.length)return;
+    var lcolor=lc(lv);var ra=RA[lv]||"";
+    h+="<div class='manage-level-block' data-level='"+lv+"' style='margin-bottom:12px'>";
+    h+="<div style='background:"+lcolor+";padding:7px 14px;border-radius:9px 9px 0 0;display:flex;align-items:center;gap:10px'>";
+    h+="<span style='font-family:var(--fd);font-size:16px;letter-spacing:1px;color:#fff'>LEVEL "+lv+"</span>";
+    if(ra)h+="<span style='background:rgba(0,0,0,.3);color:#fff;font-size:10px;font-weight:800;padding:2px 8px;border-radius:999px'>"+esc(ra)+"</span>";
+    h+="<span style='margin-left:auto;font-family:var(--fm);font-size:11px;color:rgba(255,255,255,.6)'>"+ts.length+"</span></div>";
+    h+="<div style='border:1px solid var(--bdr);border-top:none;border-radius:0 0 9px 9px;overflow:hidden'>";
+    ts.forEach(function(t,i){
+      h+="<div class='manage-trick-row' data-trick-name='"+esc(t.name).toLowerCase()+"' data-level='"+lv+"' style='display:flex;align-items:center;gap:10px;padding:9px 12px;background:"+(i%2===0?"#111":"#141414")+";border-top:"+(i>0?"1px solid #1c1c1c":"none")+"'>";
+      if(S.etid===t.id){
+        h+="<input id='en' value='"+esc(t.name)+"' style='flex:2;font-size:13px'/>";
+        h+="<select id='el' style='width:auto;flex:0 0 80px;font-size:12px'>";
+        ls.forEach(function(l){h+="<option value='"+l+"'"+(l===t.lv?" selected":"")+">"+"Lv "+l+"</option>";});
+        h+="</select><input id='ek' value='"+esc(t.link)+"' placeholder='Link' style='flex:2;font-size:12px'/>";
+        h+="<button class='btn bp bsm' data-a='save-te' data-tid='"+esc(t.id)+"'>Save</button>";
+        h+="<button class='btn bs bsm' data-a='cancel-te'>X</button>";
+      }else{
+        h+="<span style='flex:1;font-size:13px;color:var(--text)'>"+esc(t.name)+"</span>";
+        h+=t.link?"<a href='"+esc(t.link)+"' target='_blank' style='font-size:11px;color:#60a5fa;flex-shrink:0'>Watch</a>":"<span style='font-size:11px;color:#222'>-</span>";
+        h+="<button class='btn bs bsm' data-a='edit-t' data-tid='"+esc(t.id)+"'>Edit</button>";
+        h+="<button class='btn bd bsm' data-a='del-t' data-tid='"+esc(t.id)+"'>Del</button>";
+      }
+      h+="</div>";
+    });
+    h+="</div></div>";
+  });
+  return h;
+}
+function showModal(){
+  var ov=document.createElement("div");ov.className="overlay";ov.id="mo";
+  var box=document.createElement("div");box.className="mbox";
+  var m=S.modal;var d=S.md;var html="";
+  if(m==="del-stu"){
+    html="<div style='text-align:center'><div style='font-size:38px;margin-bottom:12px'>!</div>";
+    html+="<div style='font-family:var(--fd);font-size:24px;letter-spacing:1px;margin-bottom:10px'>Remove Student?</div>";
+    html+="<div style='color:var(--muted2);font-size:14px;margin-bottom:22px'>Remove <strong style='color:var(--text)'>"+esc(d.name)+"</strong>?</div>";
+    html+="<div style='display:flex;gap:10px;justify-content:center'><button class='btn bs' data-a='cm'>Cancel</button><button class='btn bd' data-a='do-del-stu' data-sid='"+esc(d.id)+"'>Remove</button></div></div>";
+  }else if(m==="add-stu"){
+    html="<div class='lbl'>New Student</div><div style='display:flex;flex-direction:column;gap:13px;margin-top:10px'>";
+    html+="<div><div class='lbl'>Full Name</div><input id='mn' type='text' placeholder='Full name...'/></div>";
+    html+="<div><div class='lbl'>Birthday (optional)</div><input id='mb' type='text' placeholder='e.g. 12 Mar 2008'/></div>";
+    html+="<div style='display:flex;gap:10px'><button class='btn bp' data-a='do-add-stu'>Add</button><button class='btn bs' data-a='cm'>Cancel</button></div></div>";
+  }else if(m==="edit-stu"){
+    html="<div class='lbl'>Edit Student</div><div style='display:flex;flex-direction:column;gap:13px;margin-top:10px'>";
+    html+="<div><div class='lbl'>Name</div><input id='men' value='"+esc(d.name)+"'/></div>";
+    html+="<div><div class='lbl'>Birthday</div><input id='meb' value='"+esc(d.birthday||"")+"'/></div>";
+    html+="<div><div class='lbl'>Notes</div><textarea id='meno' rows='3' style='resize:vertical'>"+esc(d.notes||"")+"</textarea></div>";
+    html+="<div style='display:flex;gap:10px'><button class='btn bp' data-a='do-edit-stu' data-sid='"+esc(d.id)+"'>Save</button><button class='btn bs' data-a='cm'>Cancel</button></div></div>";
+  }else if(m==="note"){
+    var cn=(S.notes[d.sid]||{})[d.tid]||"";
+    html="<div style='font-size:10px;font-weight:700;color:var(--or);letter-spacing:3px;margin-bottom:8px'>NOTE</div>";
+    html+="<div style='font-weight:700;font-size:15px;margin-bottom:12px'>"+esc(d.tn)+"</div>";
+    html+="<textarea id='mnt' rows='4' placeholder='Tips, date, record...' style='resize:vertical;margin-bottom:12px'>"+esc(cn)+"</textarea>";
+    html+="<div style='display:flex;gap:8px;justify-content:flex-end'>";
+    if(cn)html+="<button class='btn bd bsm' data-a='clear-note' data-sid='"+esc(d.sid)+"' data-tid='"+esc(d.tid)+"'>Clear</button>";
+    html+="<button class='btn bs bsm' data-a='cm'>Cancel</button>";
+    html+="<button class='btn bp bsm' data-a='save-note' data-sid='"+esc(d.sid)+"' data-tid='"+esc(d.tid)+"'>Save</button>";
+    html+="</div>";
+  }
+  box.innerHTML=html;ov.appendChild(box);
+  ov.addEventListener("click",function(e){if(e.target===ov)cm();});
+  document.getElementById("app").appendChild(ov);
+  setTimeout(function(){var i=box.querySelector("input,textarea");if(i)i.focus();},80);
+}
+function fa(el){for(var i=0;i<8;i++){if(!el||el===document.body)return null;var a=el.getAttribute("data-a");if(a)return{a:a,el:el};el=el.parentElement;}return null;}
+function g(id){return document.getElementById(id);}
+function gv(id){var el=g(id);return el?el.value:"";}
+function onClick(e){
+  var f=fa(e.target);if(!f)return;
+  var a=f.a;var el=f.el;var sid=el.getAttribute("data-sid");var tid=el.getAttribute("data-tid");
+  if(a==="go-roster")go("roster");
+  else if(a==="go-tricks")go("tricks");
+  else if(a==="go-stu")go(sid);
+  else if(a==="add-stu")om("add-stu");
+  else if(a==="del-stu"){var s=S.students.filter(function(x){return x.id===sid;})[0];if(s)om("del-stu",s);}
+  else if(a==="do-del-stu"){S.students=S.students.filter(function(x){return x.id!==sid;});sv();cm();go("roster");showtoast("Removed","warn");}
+  else if(a==="cm")cm();
+  else if(a==="do-add-stu"){var n=gv("mn");var b=gv("mb");if(!n.trim())return;S.students=S.students.concat([{id:uid(),name:n.trim(),birthday:b.trim(),notes:""}]);sv();cm();showtoast("Student added!");}
+  else if(a==="edit-stu"){var s2=S.students.filter(function(x){return x.id===sid;})[0];if(s2)om("edit-stu",s2);}
+  else if(a==="do-edit-stu"){var en=gv("men");var eb=gv("meb");var eno=gv("meno");S.students=S.students.map(function(x){return x.id===sid?Object.assign({},x,{name:en,birthday:eb,notes:eno}):x;});sv();cm();showtoast("Saved!");}
+  else if(a==="toggle"){var pg=Object.assign({},S.progress);pg[sid]=Object.assign({},pg[sid]||{});pg[sid][tid]=!pg[sid][tid];S.progress=pg;sv();
+    var btn2=el.tagName==="BUTTON"?el:el.parentElement;var nd=pg[sid][tid];
+    btn2.style.border="2px solid "+(nd?"var(--green)":"#2a2a2a");
+    btn2.style.background=nd?"rgba(34,197,94,.12)":"transparent";
+    btn2.textContent=nd?"v":"";
+    var row2=btn2.parentElement;var sp=row2?row2.querySelector("span"):null;
+    if(sp){sp.style.color=nd?"var(--muted)":"var(--text)";sp.style.textDecoration=nd?"line-through":"none";}
+  }
+  else if(a==="fstat"){S.fstat=el.getAttribute("data-v");render();}
+  else if(a==="note")om("note",{sid:sid,tid:tid,tn:el.getAttribute("data-tn")});
+  else if(a==="save-note"){var nt=gv("mnt");S.notes=Object.assign({},S.notes);S.notes[sid]=Object.assign({},S.notes[sid]||{});S.notes[sid][tid]=nt;sv();cm();showtoast("Note saved!");}
+  else if(a==="clear-note"){S.notes=Object.assign({},S.notes);S.notes[sid]=Object.assign({},S.notes[sid]||{});S.notes[sid][tid]="";sv();cm();showtoast("Cleared");}
+  else if(a==="add-trick"){var tn=gv("tname");var tl=parseInt(gv("tlvl"))||1;var tk=gv("tlink");if(!tn.trim())return;S.tricks=S.tricks.concat([{id:uid(),lv:tl,name:tn.trim(),link:tk.trim()}]);sv();render();showtoast("Trick added!");}
+  else if(a==="add-lvl"){var nn=gv("nlvl");if(!nn.trim())return;var nl2=getlevels(S.tricks);var nm2=nl2.length?Math.max.apply(null,nl2)+1:1;S.tricks=S.tricks.concat([{id:uid(),lv:nm2,name:nn.trim(),link:""}]);sv();render();showtoast("Level "+nm2+" created!");}
+  else if(a==="edit-t"){S.etid=tid;render();}
+  else if(a==="cancel-te"){S.etid=null;render();}
+  else if(a==="save-te"){var ne=gv("en");var le=parseInt(gv("el"))||1;var ke=gv("ek");S.tricks=S.tricks.map(function(t){return t.id===tid?Object.assign({},t,{name:ne,lv:le,link:ke}):t;});S.etid=null;sv();render();showtoast("Saved!");}
+  else if(a==="del-t"){if(!confirm("Delete?"))return;S.tricks=S.tricks.filter(function(t){return t.id!==tid;});sv();render();showtoast("Deleted","warn");}
+  else if(a==="export-data")exportData();
+}
+function exportData(){
+  try{
+    var data={exportedAt:new Date().toISOString(),tricks:S.tricks,students:S.students,progress:S.progress,notes:S.notes};
+    var blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+    var url=URL.createObjectURL(blob);
+    var a=document.createElement("a");
+    a.href=url;
+    a.download="limitbreak-data-"+new Date().toISOString().slice(0,10)+".json";
+    document.body.appendChild(a);a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){URL.revokeObjectURL(url);},1000);
+    showtoast("Data exported!");
+  }catch(e){showtoast("Export failed","warn");}
+}
+function onChange(e){var a=e.target.getAttribute("data-a");if(a==="flvl"){S.flvl=e.target.value;render();}}
+function onInput(e){
+  var id=e.target.id;
+  if(id==="tsearch"){
+    S.manageTrickSearch=e.target.value;
+    filterManageTricksDom();
+  }else if(id==="stuSearch"){
+    S.stuSearch=e.target.value;
+    filterRosterDom();
+  }else if(id==="trickSearch"){
+    S.trickSearch=e.target.value;
+    filterStudentTricksDom();
+  }
+}
+function onKey(e){
+  if(e.key!=="Enter")return;
+  var id=e.target.id;
+  if(id==="mn"||id==="mb"){var n=gv("mn");var b=gv("mb");if(n.trim()){S.students=S.students.concat([{id:uid(),name:n.trim(),birthday:b.trim(),notes:""}]);sv();cm();showtoast("Added!");}}
+  else if(id==="tname"||id==="tlink"){var tn=gv("tname");var tl=parseInt(gv("tlvl"))||1;var tk=gv("tlink");if(tn.trim()){S.tricks=S.tricks.concat([{id:uid(),lv:tl,name:tn.trim(),link:tk.trim()}]);sv();render();showtoast("Added!");}}
+  else if(id==="nlvl"){var nn=gv("nlvl");if(nn.trim()){var nl=getlevels(S.tricks);var nm3=nl.length?Math.max.apply(null,nl)+1:1;S.tricks=S.tricks.concat([{id:uid(),lv:nm3,name:nn.trim(),link:""}]);sv();render();showtoast("Level "+nm3+" created!");}}
+}
+render();
+</script>
+</body>
+</html>
